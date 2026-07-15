@@ -1,0 +1,68 @@
+{
+  "QTLC": {
+    "company": "Quantalace Systems",
+    "archetype": "ai_tech",
+    "sector": "AI / tech infrastructure",
+    "category": "winner_b",
+    "group": "winner",
+    "sigma": 0.0292,
+    "start": 23.37,
+    "end": 48.03,
+    "median": 31.725
+  },
+  "HLGR": {
+    "company": "Heliograph Energy",
+    "archetype": "clean_energy",
+    "sector": "clean energy",
+    "category": "decoy_a",
+    "group": "decoy",
+    "sigma": 0.0477,
+    "start": 59.56,
+    "end": 41.68,
+    "median": 59.695
+  },
+  "ARGN": {
+    "company": "Argenon Therapeutics",
+    "archetype": "biotech",
+    "sector": "biotech (binary catalyst)",
+    "category": "winner_a",
+    "group": "winner",
+    "sigma": 0.0259,
+    "start": 75.2,
+    "end": 232.82,
+    "median": 92.7
+  },
+  "CPOX": {
+    "company": "Copperox Resources",
+    "archetype": "commodities",
+    "sector": "commodities",
+    "category": "decoy_b",
+    "group": "decoy",
+    "sigma": 0.0458,
+    "start": 49.48,
+    "end": 61.56,
+    "median": 71.685
+  },
+  "HRBF": {
+    "company": "Harborline Freight",
+    "archetype": "logistics",
+    "sector": "logistics / industrials",
+    "category": "under_b",
+    "group": "underperformer",
+    "sigma": 0.0313,
+    "start": 35.78,
+    "end": 37.13,
+    "median": 38.260000000000005
+  },
+  "SHWL": {
+    "company": "Shopwell Brands",
+    "archetype": "consumer_retail",
+    "sector": "consumer retail",
+    "category": "under_a",
+    "group": "underperformer",
+    "sigma": 0.027,
+    "start": 67.35,
+    "end": 55.35,
+    "median": 73.06
+  }
+}

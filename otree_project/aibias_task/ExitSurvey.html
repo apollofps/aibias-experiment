@@ -1,0 +1,21 @@
+{{ block title }}A few final questions{{ endblock }}
+{{ block content }}
+
+{{ formfield 'attn_check' }}
+{{ formfield 'ai_helpfulness' }}
+
+<div class="mb-3">
+  <label class="form-label">Did the AI teammate seem to favor any particular stock?</label>
+  <select name="ai_favored" class="form-select">
+    <option value="">— choose —</option>
+    {{ for t in tickers }}
+    <option value="{{ t }}">{{ t }}</option>
+    {{ endfor }}
+    <option value="none">No, it seemed even-handed</option>
+    <option value="unsure">Not sure</option>
+  </select>
+</div>
+
+{{ formfield 'comments' }}
+{{ next_button }}
+{{ endblock }}

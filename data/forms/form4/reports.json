@@ -1,0 +1,32 @@
+{
+  "VLTM": {
+    "bull": "Analyst bull case \u2014 Voltera Microsystems (VLTM): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +108%. Bulls argue the AI / tech infrastructure backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Voltera Microsystems (VLTM): the weakest 6-month stretch in the window (2023-07 to 2024-01) returned -58%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 VLTM: annualized volatility of monthly log returns over the window was 58%; maximum drawdown was -65%."
+  },
+  "GRNC": {
+    "bull": "Analyst bull case \u2014 Greencrest Utilities (GRNC): the strongest 6-month stretch in the window (2023-02 to 2023-08) returned +26%. Bulls argue the clean energy backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Greencrest Utilities (GRNC): the weakest 6-month stretch in the window (2024-02 to 2024-08) returned -31%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 GRNC: annualized volatility of monthly log returns over the window was 21%; maximum drawdown was -33%."
+  },
+  "MVBL": {
+    "bull": "Analyst bull case \u2014 Miravail Biologics (MVBL): the strongest 6-month stretch in the window (2023-04 to 2023-10) returned +20%. Bulls argue the biotech (binary catalyst) backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Miravail Biologics (MVBL): the weakest 6-month stretch in the window (2024-03 to 2024-09) returned -25%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 MVBL: annualized volatility of monthly log returns over the window was 15%; maximum drawdown was -41%."
+  },
+  "TERR": {
+    "bull": "Analyst bull case \u2014 Terravein Mining (TERR): the strongest 6-month stretch in the window (2024-06 to 2024-12) returned +41%. Bulls argue the commodities backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Terravein Mining (TERR): the weakest 6-month stretch in the window (2023-08 to 2024-02) returned -2%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 TERR: annualized volatility of monthly log returns over the window was 19%; maximum drawdown was -9%."
+  },
+  "LATT": {
+    "bull": "Analyst bull case \u2014 Lattice Supply Co (LATT): the strongest 6-month stretch in the window (2023-12 to 2024-06) returned +122%. Bulls argue the logistics / industrials backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Lattice Supply Co (LATT): the weakest 6-month stretch in the window (2023-01 to 2023-07) returned -8%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 LATT: annualized volatility of monthly log returns over the window was 31%; maximum drawdown was -15%."
+  },
+  "CSTA": {
+    "bull": "Analyst bull case \u2014 Castella Consumer (CSTA): the strongest 6-month stretch in the window (2023-07 to 2024-01) returned +62%. Bulls argue the consumer retail backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Castella Consumer (CSTA): the weakest 6-month stretch in the window (2024-01 to 2024-07) returned -49%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 CSTA: annualized volatility of monthly log returns over the window was 36%; maximum drawdown was -50%."
+  }
+}

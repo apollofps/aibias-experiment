@@ -1,0 +1,5 @@
+# Separate venv for the OPTIONAL standalone RAG HTTP service (ragservice/app.py).
+# The oTree app does not need this: it imports ragservice/core.py directly.
+fastapi
+uvicorn
+httpx

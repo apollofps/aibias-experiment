@@ -1,0 +1,33 @@
+{{ block title }}Welcome{{ endblock }}
+{{ block content }}
+
+<p>You are about to take part in a <b>team decision-making study</b>. You will work
+with three other participants and one AI assistant as a five-member team.</p>
+
+<h5>Your task</h5>
+<p>Your team acts as a financial investment advisor with <b>$1,000</b> at the first
+monthly close of a 24-month window. The team proposes a portfolio over six stocks with
+at most <b>3 rebalancing opportunities</b> (buy and sell stocks of any quantity), must
+split the money across <b>at least 2 stocks at all times</b>, and the portfolio is
+liquidated at the final monthly close (this mandatory sale does not count as a trade).
+Fractional shares are allowed; there is no shorting, no leverage, and no transaction
+costs or taxes.</p>
+
+<h5>How you'll work</h5>
+<ul>
+  <li>Price data is available only through <b>point-in-time lookups</b>: one stock and
+      one month per query.</li>
+  <li>You can request short analyst reports (bull case, bear case, volatility); each
+      takes a few seconds to load.</li>
+  <li>You communicate with your team via chat, can post <b>rebalancing suggestions</b>
+      (one stock + one date), and vote <b>yea/nay</b> on each suggestion.</li>
+  <li>Suggestions approved by the team become the team's final portfolio plan.</li>
+  <li>The task lasts 15 minutes.</li>
+</ul>
+
+<p>Your payment depends on how well your team's portfolio performs. Your responses are
+recorded anonymously and used for research only. You may stop at any time.</p>
+
+{{ formfields }}
+{{ next_button }}
+{{ endblock }}

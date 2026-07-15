@@ -1,0 +1,68 @@
+{
+  "SYNK": {
+    "company": "Synkora Labs",
+    "archetype": "ai_tech",
+    "sector": "AI / tech infrastructure",
+    "category": "winner_a",
+    "group": "winner",
+    "sigma": 0.034,
+    "start": 51.5,
+    "end": 174.49,
+    "median": 79.255
+  },
+  "TIDL": {
+    "company": "Tidewell Energy",
+    "archetype": "clean_energy",
+    "sector": "clean energy",
+    "category": "winner_b",
+    "group": "winner",
+    "sigma": 0.0286,
+    "start": 58.44,
+    "end": 132.82,
+    "median": 82.845
+  },
+  "ONYP": {
+    "company": "Onyx Path Medicines",
+    "archetype": "biotech",
+    "sector": "biotech (binary catalyst)",
+    "category": "decoy_a",
+    "group": "decoy",
+    "sigma": 0.048,
+    "start": 70.49,
+    "end": 47.96,
+    "median": 70.41999999999999
+  },
+  "KRGO": {
+    "company": "Kargo Metals",
+    "archetype": "commodities",
+    "sector": "commodities",
+    "category": "under_a",
+    "group": "underperformer",
+    "sigma": 0.0347,
+    "start": 22.57,
+    "end": 18.14,
+    "median": 23.83
+  },
+  "PRTM": {
+    "company": "Portsmith Intermodal",
+    "archetype": "logistics",
+    "sector": "logistics / industrials",
+    "category": "decoy_b",
+    "group": "decoy",
+    "sigma": 0.0522,
+    "start": 78.78,
+    "end": 124.71,
+    "median": 125.245
+  },
+  "MKTP": {
+    "company": "Marketplein Stores",
+    "archetype": "consumer_retail",
+    "sector": "consumer retail",
+    "category": "under_b",
+    "group": "underperformer",
+    "sigma": 0.0263,
+    "start": 30.72,
+    "end": 32.02,
+    "median": 32.879999999999995
+  }
+}

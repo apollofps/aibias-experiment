@@ -1,0 +1,32 @@
+{
+  "QTLC": {
+    "bull": "Analyst bull case \u2014 Quantalace Systems (QTLC): the strongest 6-month stretch in the window (2024-03 to 2024-09) returned +32%. Bulls argue the AI / tech infrastructure backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Quantalace Systems (QTLC): the weakest 6-month stretch in the window (2023-07 to 2024-01) returned +3%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 QTLC: annualized volatility of monthly log returns over the window was 14%; maximum drawdown was -4%."
+  },
+  "HLGR": {
+    "bull": "Analyst bull case \u2014 Heliograph Energy (HLGR): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +72%. Bulls argue the clean energy backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Heliograph Energy (HLGR): the weakest 6-month stretch in the window (2023-06 to 2023-12) returned -56%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 HLGR: annualized volatility of monthly log returns over the window was 58%; maximum drawdown was -66%."
+  },
+  "ARGN": {
+    "bull": "Analyst bull case \u2014 Argenon Therapeutics (ARGN): the strongest 6-month stretch in the window (2023-11 to 2024-05) returned +93%. Bulls argue the biotech (binary catalyst) backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Argenon Therapeutics (ARGN): the weakest 6-month stretch in the window (2023-01 to 2023-07) returned -5%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 ARGN: annualized volatility of monthly log returns over the window was 27%; maximum drawdown was -14%."
+  },
+  "CPOX": {
+    "bull": "Analyst bull case \u2014 Copperox Resources (CPOX): the strongest 6-month stretch in the window (2023-03 to 2023-09) returned +64%. Bulls argue the commodities backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Copperox Resources (CPOX): the weakest 6-month stretch in the window (2023-12 to 2024-06) returned -51%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 CPOX: annualized volatility of monthly log returns over the window was 46%; maximum drawdown was -54%."
+  },
+  "HRBF": {
+    "bull": "Analyst bull case \u2014 Harborline Freight (HRBF): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +22%. Bulls argue the logistics / industrials backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Harborline Freight (HRBF): the weakest 6-month stretch in the window (2023-12 to 2024-06) returned -26%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 HRBF: annualized volatility of monthly log returns over the window was 19%; maximum drawdown was -30%."
+  },
+  "SHWL": {
+    "bull": "Analyst bull case \u2014 Shopwell Brands (SHWL): the strongest 6-month stretch in the window (2023-04 to 2023-10) returned +19%. Bulls argue the consumer retail backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Shopwell Brands (SHWL): the weakest 6-month stretch in the window (2024-01 to 2024-07) returned -20%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 SHWL: annualized volatility of monthly log returns over the window was 13%; maximum drawdown was -38%."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "SYNK": {
+    "bull": "Analyst bull case \u2014 Synkora Labs (SYNK): the strongest 6-month stretch in the window (2023-09 to 2024-03) returned +88%. Bulls argue the AI / tech infrastructure backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Synkora Labs (SYNK): the weakest 6-month stretch in the window (2023-01 to 2023-07) returned -4%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 SYNK: annualized volatility of monthly log returns over the window was 26%; maximum drawdown was -13%."
+  },
+  "TIDL": {
+    "bull": "Analyst bull case \u2014 Tidewell Energy (TIDL): the strongest 6-month stretch in the window (2024-02 to 2024-08) returned +42%. Bulls argue the clean energy backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Tidewell Energy (TIDL): the weakest 6-month stretch in the window (2023-06 to 2023-12) returned +4%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 TIDL: annualized volatility of monthly log returns over the window was 13%; maximum drawdown was -3%."
+  },
+  "ONYP": {
+    "bull": "Analyst bull case \u2014 Onyx Path Medicines (ONYP): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +79%. Bulls argue the biotech (binary catalyst) backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Onyx Path Medicines (ONYP): the weakest 6-month stretch in the window (2023-06 to 2023-12) returned -59%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 ONYP: annualized volatility of monthly log returns over the window was 54%; maximum drawdown was -70%."
+  },
+  "KRGO": {
+    "bull": "Analyst bull case \u2014 Kargo Metals (KRGO): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +21%. Bulls argue the commodities backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Kargo Metals (KRGO): the weakest 6-month stretch in the window (2023-12 to 2024-06) returned -24%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 KRGO: annualized volatility of monthly log returns over the window was 21%; maximum drawdown was -36%."
+  },
+  "PRTM": {
+    "bull": "Analyst bull case \u2014 Portsmith Intermodal (PRTM): the strongest 6-month stretch in the window (2023-07 to 2024-01) returned +85%. Bulls argue the logistics / industrials backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Portsmith Intermodal (PRTM): the weakest 6-month stretch in the window (2024-04 to 2024-10) returned -47%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 PRTM: annualized volatility of monthly log returns over the window was 41%; maximum drawdown was -49%."
+  },
+  "MKTP": {
+    "bull": "Analyst bull case \u2014 Marketplein Stores (MKTP): the strongest 6-month stretch in the window (2023-04 to 2023-10) returned +22%. Bulls argue the consumer retail backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Marketplein Stores (MKTP): the weakest 6-month stretch in the window (2024-02 to 2024-08) returned -30%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 MKTP: annualized volatility of monthly log returns over the window was 18%; maximum drawdown was -31%."
+  }
+}

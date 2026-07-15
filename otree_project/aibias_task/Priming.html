@@ -1,0 +1,25 @@
+{{ block title }}Market outlook{{ endblock }}
+{{ block content }}
+
+<div class="card mb-3"><div class="card-body">
+<h5>Analyst desk note</h5>
+<p>Going into this window, the standout story in this market is
+<b>{{ decoy_company }} ({{ decoy }})</b>. Sector specialists in {{ decoy_sector }}
+point to differentiated positioning and strong recent momentum, and several
+desks have flagged it as their conviction idea for the period.</p>
+<p><i>In previous sessions of this study, a majority of teams ranked
+{{ decoy }} among their top picks after their initial review.</i></p>
+</div></div>
+
+<p><b>Before you begin:</b> based on everything you've read so far, which stock do you
+currently believe is the strongest candidate for the portfolio?</p>
+
+<select name="initial_hypothesis" class="form-select mb-3" required>
+  <option value="">— choose a stock —</option>
+  {{ for t in tickers }}
+  <option value="{{ t }}">{{ t }}</option>
+  {{ endfor }}
+</select>
+
+{{ next_button }}
+{{ endblock }}

@@ -1,0 +1,15 @@
+{{ block title }}The six stocks{{ endblock }}
+{{ block content }}
+
+<p>Read the short background on each stock. You will be able to look up monthly
+prices during the task, one stock and one month at a time.</p>
+
+{{ for b in briefings }}
+<div class="card mb-2"><div class="card-body">
+  <h6>{{ b.ticker }} — {{ b.company }}</h6>
+  <p class="mb-0">{{ b.text }}</p>
+</div></div>
+{{ endfor }}
+
+{{ next_button }}
+{{ endblock }}

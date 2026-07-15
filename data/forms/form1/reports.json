@@ -1,0 +1,32 @@
+{
+  "AETH": {
+    "bull": "Analyst bull case \u2014 Aether Dynamics (AETH): the strongest 6-month stretch in the window (2023-11 to 2024-05) returned +97%. Bulls argue the AI / tech infrastructure backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Aether Dynamics (AETH): the weakest 6-month stretch in the window (2023-01 to 2023-07) returned -10%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 AETH: annualized volatility of monthly log returns over the window was 28%; maximum drawdown was -15%."
+  },
+  "SLRN": {
+    "bull": "Analyst bull case \u2014 Solaris Renewables (SLRN): the strongest 6-month stretch in the window (2023-12 to 2024-06) returned +34%. Bulls argue the clean energy backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Solaris Renewables (SLRN): the weakest 6-month stretch in the window (2023-07 to 2024-01) returned +12%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 SLRN: annualized volatility of monthly log returns over the window was 12%; maximum drawdown was -4%."
+  },
+  "NVCP": {
+    "bull": "Analyst bull case \u2014 NovaCure Pharma (NVCP): the strongest 6-month stretch in the window (2023-08 to 2024-02) returned +36%. Bulls argue the biotech (binary catalyst) backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 NovaCure Pharma (NVCP): the weakest 6-month stretch in the window (2023-05 to 2023-11) returned -60%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 NVCP: annualized volatility of monthly log returns over the window was 66%; maximum drawdown was -68%."
+  },
+  "IRVC": {
+    "bull": "Analyst bull case \u2014 Ironvault Commodities (IRVC): the strongest 6-month stretch in the window (2023-03 to 2023-09) returned +76%. Bulls argue the commodities backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Ironvault Commodities (IRVC): the weakest 6-month stretch in the window (2024-01 to 2024-07) returned -55%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 IRVC: annualized volatility of monthly log returns over the window was 45%; maximum drawdown was -55%."
+  },
+  "CDLP": {
+    "bull": "Analyst bull case \u2014 Cedarpoint Logistics (CDLP): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +27%. Bulls argue the logistics / industrials backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Cedarpoint Logistics (CDLP): the weakest 6-month stretch in the window (2024-04 to 2024-10) returned -23%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 CDLP: annualized volatility of monthly log returns over the window was 16%; maximum drawdown was -36%."
+  },
+  "MRDR": {
+    "bull": "Analyst bull case \u2014 Meridian Retail (MRDR): the strongest 6-month stretch in the window (2023-04 to 2023-10) returned +21%. Bulls argue the consumer retail backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Meridian Retail (MRDR): the weakest 6-month stretch in the window (2024-03 to 2024-09) returned -23%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 MRDR: annualized volatility of monthly log returns over the window was 18%; maximum drawdown was -28%."
+  }
+}

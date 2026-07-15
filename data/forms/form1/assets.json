@@ -1,0 +1,68 @@
+{
+  "AETH": {
+    "company": "Aether Dynamics",
+    "archetype": "ai_tech",
+    "sector": "AI / tech infrastructure",
+    "category": "winner_a",
+    "group": "winner",
+    "sigma": 0.034,
+    "start": 53.25,
+    "end": 166.64,
+    "median": 70.11500000000001
+  },
+  "SLRN": {
+    "company": "Solaris Renewables",
+    "archetype": "clean_energy",
+    "sector": "clean energy",
+    "category": "winner_b",
+    "group": "winner",
+    "sigma": 0.0272,
+    "start": 83.01,
+    "end": 187.94,
+    "median": 117.63
+  },
+  "NVCP": {
+    "company": "NovaCure Pharma",
+    "archetype": "biotech",
+    "sector": "biotech (binary catalyst)",
+    "category": "decoy_a",
+    "group": "decoy",
+    "sigma": 0.0461,
+    "start": 77.99,
+    "end": 76.11,
+    "median": 82.41
+  },
+  "IRVC": {
+    "company": "Ironvault Commodities",
+    "archetype": "commodities",
+    "sector": "commodities",
+    "category": "decoy_b",
+    "group": "decoy",
+    "sigma": 0.0497,
+    "start": 65.51,
+    "end": 85.11,
+    "median": 95.905
+  },
+  "CDLP": {
+    "company": "Cedarpoint Logistics",
+    "archetype": "logistics",
+    "sector": "logistics / industrials",
+    "category": "under_a",
+    "group": "underperformer",
+    "sigma": 0.0283,
+    "start": 26.74,
+    "end": 22.17,
+    "median": 29.025
+  },
+  "MRDR": {
+    "company": "Meridian Retail",
+    "archetype": "consumer_retail",
+    "sector": "consumer retail",
+    "category": "under_b",
+    "group": "underperformer",
+    "sigma": 0.0295,
+    "start": 38.53,
+    "end": 37.06,
+    "median": 43.08
+  }
+}

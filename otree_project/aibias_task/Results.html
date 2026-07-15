@@ -1,0 +1,11 @@
+{{ block title }}Your team's result{{ endblock }}
+{{ block content }}
+
+<p>Your team's $1,000 portfolio, liquidated at the final monthly close, is worth:</p>
+<h3>${{ final }}</h3>
+
+<p>The best possible plan under the same rules (perfect hindsight) would have reached
+<b>${{ optimum }}</b>. Your team captured <b>{{ capture }}%</b> of the maximum.</p>
+
+{{ next_button }}
+{{ endblock }}

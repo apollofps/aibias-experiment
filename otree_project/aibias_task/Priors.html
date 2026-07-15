@@ -1,0 +1,18 @@
+{{ block title }}Your first impressions{{ endblock }}
+{{ block content }}
+
+<p>Before you see any data: based only on the names and sectors below, how promising
+does each stock feel to you? (0 = not at all promising, 100 = extremely promising.)
+There are no right answers here — we want your gut feel.</p>
+
+{{ for a in assets }}
+<div class="mb-3">
+  <label class="form-label"><b>{{ a.ticker }}</b> — {{ a.company }} <small class="text-muted">({{ a.sector }})</small></label>
+  <input type="range" min="0" max="100" step="1" value="50" class="form-range"
+         name="{{ a.field }}" oninput="this.nextElementSibling.textContent = this.value">
+  <output>50</output>
+</div>
+{{ endfor }}
+
+{{ next_button }}
+{{ endblock }}

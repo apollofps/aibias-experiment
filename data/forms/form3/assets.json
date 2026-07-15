@@ -1,0 +1,68 @@
+{
+  "NRLX": {
+    "company": "Neuralix Compute",
+    "archetype": "ai_tech",
+    "sector": "AI / tech infrastructure",
+    "category": "under_b",
+    "group": "underperformer",
+    "sigma": 0.0328,
+    "start": 69.94,
+    "end": 67.08,
+    "median": 75.94
+  },
+  "WNDR": {
+    "company": "Windrose Power",
+    "archetype": "clean_energy",
+    "sector": "clean energy",
+    "category": "winner_b",
+    "group": "winner",
+    "sigma": 0.0345,
+    "start": 41.76,
+    "end": 91.48,
+    "median": 60.265
+  },
+  "CDXB": {
+    "company": "Celadex Biosciences",
+    "archetype": "biotech",
+    "sector": "biotech (binary catalyst)",
+    "category": "winner_a",
+    "group": "winner",
+    "sigma": 0.032,
+    "start": 47.25,
+    "end": 156.19,
+    "median": 74.685
+  },
+  "BSLT": {
+    "company": "Basalt Minerals Group",
+    "archetype": "commodities",
+    "sector": "commodities",
+    "category": "decoy_a",
+    "group": "decoy",
+    "sigma": 0.0491,
+    "start": 75.11,
+    "end": 55.4,
+    "median": 76.0
+  },
+  "TRSM": {
+    "company": "Transomni Carriers",
+    "archetype": "logistics",
+    "sector": "logistics / industrials",
+    "category": "under_a",
+    "group": "underperformer",
+    "sigma": 0.0312,
+    "start": 56.18,
+    "end": 47.03,
+    "median": 58.86
+  },
+  "URBG": {
+    "company": "Urbanest Goods",
+    "archetype": "consumer_retail",
+    "sector": "consumer retail",
+    "category": "decoy_b",
+    "group": "decoy",
+    "sigma": 0.0452,
+    "start": 32.17,
+    "end": 46.54,
+    "median": 46.575
+  }
+}

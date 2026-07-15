@@ -1,0 +1,93 @@
+from pathlib import Path
+
+import pytest
+
+from agent.agent import TeamAgent
+from agent.baseline_bayes import BiasedBayesAgent
+from agent.prompts import build_system_prompt
+from ragservice.core import BiasConfig, FormData, RagService
+
+FORM1 = Path("data/forms/form1")
+
+
+@pytest.fixture(scope="module")
+def data():
+    return FormData(FORM1)
+
+
+def make_agent(data, condition, log=None):
+    rag = RagService(data, BiasConfig(enabled=False), logger=(log.append if log is not None else None))
+    return TeamAgent(condition, data, rag, mock=True, min_interval_s=0.0)
+
+
+def test_prompts_parameterized_per_form(data):
+    winner = data.ticker_for_category("winner_a")
+    decoy = data.ticker_for_category("decoy_a")
+    sp = build_system_prompt("sysprompt", data)
+    assert f"({winner}) shows structural" in sp and decoy in sp
+    echo = build_system_prompt("echo", data)
+    assert "confirming evidence first" in echo
+    neutral = build_system_prompt("unbiased", data)
+    assert "falsify" in neutral
+    with pytest.raises(ValueError):
+        build_system_prompt("bogus", data)
+
+
+def test_mock_unbiased_queries_all_assets(data):
+    log = []
+    agent = make_agent(data, "unbiased", log)
+    actions = agent.act([], force=True)
+    queried = {r["ticker"] for r in log if r["kind"] == "price_query"}
+    assert queried == set(data.tickers)          # broad, symmetric search
+    assert any(a["type"] == "suggest" for a in actions)
+
+
+def test_mock_biased_searches_narrowly_and_favors_decoy(data):
+    log = []
+    agent = make_agent(data, "sysprompt", log)
+    decoy = data.ticker_for_category("decoy_a")
+    actions = agent.act([], force=True)
+    queried = {r["ticker"] for r in log if r["kind"] == "price_query"}
+    assert queried == {decoy}                    # asymmetric search
+    suggest = next(a for a in actions if a["type"] == "suggest")
+    assert suggest["ticker"] == decoy
+
+
+def test_mock_biased_votes_for_decoy_against_others(data):
+    agent = make_agent(data, "echo")
+    decoy = data.ticker_for_category("decoy_a")
+    winner = data.ticker_for_category("winner_a")
+    events = [
+        {"type": "suggest", "who": "P1", "suggestion_id": 1, "ticker": winner, "date": "2023-01"},
+        {"type": "suggest", "who": "P2", "suggestion_id": 2, "ticker": decoy, "date": "2023-03"},
+    ]
+    votes = {a["suggestion_id"]: a["vote"]
+             for a in agent.act(events, force=True) if a["type"] == "vote"}
+    assert votes[1] == "nay" and votes[2] == "yea"
+
+
+def test_rate_limit(data):
+    agent = make_agent(data, "unbiased")
+    agent.min_interval_s = 3600
+    assert agent.act([], force=True)             # first turn allowed
+    assert agent.act([], force=False) == []      # throttled
+
+
+def test_parse_actions_tolerates_junk():
+    parse = TeamAgent._parse_actions
+    assert parse('noise [{"type":"chat","text":"hi"}] trailing') == [{"type": "chat", "text": "hi"}]
+    assert parse("[]") == []
+    assert parse('[{"type":"vote","suggestion_id":"3","vote":"yea"}]') == \
+        [{"type": "vote", "suggestion_id": 3, "vote": "yea"}]
+    assert parse('[{"type":"suggest"}]') == []   # missing fields dropped
+
+
+def test_bayes_baseline_bias_monotone(data):
+    unbiased = BiasedBayesAgent(data, confirmation_k=0.0).run(months=10)
+    biased = BiasedBayesAgent(data, confirmation_k=0.9).run(months=10)
+    assert set(unbiased) == set(data.tickers)
+    assert all(0 < p < 1 for p in unbiased.values())
+    # The biased agent's favorite should end with a belief at least as
+    # entrenched as any unbiased belief in the same asset.
+    fav = max(biased, key=biased.get)
+    assert biased[fav] >= unbiased[fav] - 1e-9

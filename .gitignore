@@ -1,0 +1,9 @@
+.venv/
+.venv-rag/
+__pycache__/
+*.pyc
+db.sqlite3
+otree_project/__temp_migrations/
+otree_project/_otree*
+rag_queries.jsonl
+.DS_Store

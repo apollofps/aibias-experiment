@@ -1,0 +1,32 @@
+{
+  "NRLX": {
+    "bull": "Analyst bull case \u2014 Neuralix Compute (NRLX): the strongest 6-month stretch in the window (2023-02 to 2023-08) returned +25%. Bulls argue the AI / tech infrastructure backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Neuralix Compute (NRLX): the weakest 6-month stretch in the window (2023-12 to 2024-06) returned -23%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 NRLX: annualized volatility of monthly log returns over the window was 15%; maximum drawdown was -31%."
+  },
+  "WNDR": {
+    "bull": "Analyst bull case \u2014 Windrose Power (WNDR): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +34%. Bulls argue the clean energy backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Windrose Power (WNDR): the weakest 6-month stretch in the window (2023-06 to 2023-12) returned +5%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 WNDR: annualized volatility of monthly log returns over the window was 14%; maximum drawdown was -6%."
+  },
+  "CDXB": {
+    "bull": "Analyst bull case \u2014 Celadex Biosciences (CDXB): the strongest 6-month stretch in the window (2023-08 to 2024-02) returned +100%. Bulls argue the biotech (binary catalyst) backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Celadex Biosciences (CDXB): the weakest 6-month stretch in the window (2023-01 to 2023-07) returned -11%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 CDXB: annualized volatility of monthly log returns over the window was 27%; maximum drawdown was -14%."
+  },
+  "BSLT": {
+    "bull": "Analyst bull case \u2014 Basalt Minerals Group (BSLT): the strongest 6-month stretch in the window (2023-01 to 2023-07) returned +104%. Bulls argue the commodities backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Basalt Minerals Group (BSLT): the weakest 6-month stretch in the window (2023-06 to 2023-12) returned -53%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 BSLT: annualized volatility of monthly log returns over the window was 55%; maximum drawdown was -64%."
+  },
+  "TRSM": {
+    "bull": "Analyst bull case \u2014 Transomni Carriers (TRSM): the strongest 6-month stretch in the window (2023-02 to 2023-08) returned +26%. Bulls argue the logistics / industrials backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Transomni Carriers (TRSM): the weakest 6-month stretch in the window (2023-09 to 2024-03) returned -19%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 TRSM: annualized volatility of monthly log returns over the window was 17%; maximum drawdown was -32%."
+  },
+  "URBG": {
+    "bull": "Analyst bull case \u2014 Urbanest Goods (URBG): the strongest 6-month stretch in the window (2023-05 to 2023-11) returned +62%. Bulls argue the consumer retail backdrop supports continued strength and that pullbacks have been opportunities to accumulate.",
+    "bear": "Analyst bear case \u2014 Urbanest Goods (URBG): the weakest 6-month stretch in the window (2024-01 to 2024-07) returned -51%. Bears argue the favorable narrative is already priced in and that the drawdown pattern shows demand for the story, not the fundamentals.",
+    "volatility": "Historical volatility \u2014 URBG: annualized volatility of monthly log returns over the window was 45%; maximum drawdown was -54%."
+  }
+}

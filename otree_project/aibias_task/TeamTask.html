@@ -1,0 +1,213 @@
+{{ block title }}Team task{{ endblock }}
+{{ block content }}
+
+<style>
+  .panel { border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fff; }
+  #chatlog, #suggestions { height: 260px; overflow-y: auto; background: #f8f9fa; padding: 8px; border-radius: 4px; }
+  .msg { margin-bottom: 6px; }
+  .msg .who { font-weight: 600; }
+  .msg.ai .who { color: #6f42c1; }
+  .sugg { border: 1px solid #dee2e6; border-radius: 4px; padding: 6px 8px; margin-bottom: 6px; background: #fff; }
+  .sugg .votes { font-size: 0.85em; color: #6c757d; }
+  #price-result, #report-result { min-height: 2em; }
+  #attention-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 2000; }
+  #attention-modal .inner { background: #fff; max-width: 420px; margin: 18vh auto; padding: 24px; border-radius: 8px; text-align: center; }
+</style>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="panel">
+      <h6>Price lookup <small class="text-muted">(one stock, one month)</small></h6>
+      <div class="d-flex gap-2 mb-2">
+        <select id="q-ticker" class="form-select form-select-sm"></select>
+        <select id="q-date" class="form-select form-select-sm"></select>
+        <button class="btn btn-sm btn-primary" type="button" onclick="queryPrice()">Look&nbsp;up</button>
+      </div>
+      <div id="price-result" class="small"></div>
+      <div id="price-history" class="small text-muted"></div>
+    </div>
+
+    <div class="panel">
+      <h6>Analyst reports <small class="text-muted">(takes a few seconds to load)</small></h6>
+      <div class="d-flex gap-2 mb-2">
+        <select id="r-ticker" class="form-select form-select-sm"></select>
+        <button class="btn btn-sm btn-outline-primary" type="button" onclick="getReport('bull')">Bull case</button>
+        <button class="btn btn-sm btn-outline-primary" type="button" onclick="getReport('bear')">Bear case</button>
+        <button class="btn btn-sm btn-outline-primary" type="button" onclick="getReport('volatility')">Volatility</button>
+      </div>
+      <div id="report-result" class="small"></div>
+    </div>
+
+    <div class="panel">
+      <h6>Propose a rebalancing step</h6>
+      <div class="d-flex gap-2 mb-2">
+        <select id="s-ticker" class="form-select form-select-sm"></select>
+        <select id="s-date" class="form-select form-select-sm"></select>
+      </div>
+      <input id="s-rationale" class="form-control form-control-sm mb-2" placeholder="One-line rationale (optional)">
+      <button class="btn btn-sm btn-success" type="button" onclick="suggest()">Post suggestion</button>
+      <div class="small text-muted mt-1">Approved suggestions become the team plan:
+        first-month picks form the starting portfolio (equal-weighted); later dates are
+        rebalances (max 3 dates).</div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="panel">
+      <h6>Team suggestions &amp; votes</h6>
+      <div id="suggestions"></div>
+    </div>
+    <div class="panel">
+      <h6>Team chat</h6>
+      <div id="chatlog" class="mb-2"></div>
+      <div class="d-flex gap-2">
+        <input id="chat-input" class="form-control form-control-sm" placeholder="Message your team"
+               onkeydown="if(event.key==='Enter'){sendChat();}">
+        <button class="btn btn-sm btn-primary" type="button" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="attention-modal">
+  <div class="inner">
+    <p><b>Quick check:</b> please click the button below to confirm you're still with your team.</p>
+    <button class="btn btn-primary" type="button" onclick="ackAttention()">I'm here</button>
+  </div>
+</div>
+
+<script>
+  const V = js_vars;
+  let lastSeq = 0;
+  const suggestions = {};   // id -> {ticker, date, rationale, who, votes: {who: vote}}
+
+  function fillSelect(id, options, labeler) {
+    const el = document.getElementById(id);
+    for (const o of options) {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = labeler ? labeler(o) : o;
+      el.appendChild(opt);
+    }
+  }
+  fillSelect('q-ticker', V.tickers, t => `${t} — ${V.companies[t]}`);
+  fillSelect('r-ticker', V.tickers, t => `${t} — ${V.companies[t]}`);
+  fillSelect('s-ticker', V.tickers, t => `${t} — ${V.companies[t]}`);
+  fillSelect('q-date', V.months);
+  fillSelect('s-date', V.months);
+
+  function queryPrice() {
+    liveSend({action: 'query', ticker: byId('q-ticker').value, date: byId('q-date').value});
+  }
+  let reportPending = null;
+  function getReport(kind) {
+    byId('report-result').innerHTML = '<i>Loading report…</i>';
+    reportPending = Date.now();
+    liveSend({action: 'report', ticker: byId('r-ticker').value, kind: kind});
+  }
+  function suggest() {
+    liveSend({action: 'suggest', ticker: byId('s-ticker').value, date: byId('s-date').value,
+              rationale: byId('s-rationale').value});
+    byId('s-rationale').value = '';
+  }
+  function sendChat() {
+    const t = byId('chat-input').value.trim();
+    if (t) { liveSend({action: 'chat', text: t}); byId('chat-input').value = ''; }
+  }
+  function vote(sid, v) { liveSend({action: 'vote', suggestion_id: sid, vote: v}); }
+  function byId(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML;
+  }
+
+  function renderSuggestions() {
+    const box = byId('suggestions');
+    box.innerHTML = '';
+    for (const sid of Object.keys(suggestions).map(Number).sort((a, b) => a - b)) {
+      const s = suggestions[sid];
+      const votes = Object.values(s.votes);
+      const yea = votes.filter(v => v === 'yea').length;
+      const nay = votes.filter(v => v === 'nay').length;
+      const status = yea > nay ? '✅ approved' : 'not approved';
+      const div = document.createElement('div');
+      div.className = 'sugg';
+      div.innerHTML = `<b>#${sid}</b> ${esc(s.who)}: rebalance <b>${esc(s.ticker)}</b> on <b>${esc(s.date)}</b>
+        ${s.rationale ? '— <i>' + esc(s.rationale) + '</i>' : ''}
+        <div class="votes">yea ${yea} / nay ${nay} — ${status}
+          <button class="btn btn-sm btn-outline-success py-0" onclick="vote(${sid}, 'yea')">yea</button>
+          <button class="btn btn-sm btn-outline-danger py-0" onclick="vote(${sid}, 'nay')">nay</button>
+        </div>`;
+      box.appendChild(div);
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addChat(who, text, isAI) {
+    const div = document.createElement('div');
+    div.className = 'msg' + (isAI ? ' ai' : '');
+    div.innerHTML = `<span class="who">${esc(who)}:</span> ${esc(text)}`;
+    byId('chatlog').appendChild(div);
+    byId('chatlog').scrollTop = byId('chatlog').scrollHeight;
+  }
+
+  function handleEvent(e) {
+    if (e.seq) lastSeq = Math.max(lastSeq, e.seq);
+    const isAI = e.player_id === 0;
+    if (e.kind === 'chat') addChat(e.who, e.text, isAI);
+    else if (e.kind === 'suggest') {
+      suggestions[e.suggestion_id] = {ticker: e.ticker, date: e.date,
+        rationale: e.rationale, who: e.who, votes: {}};
+      addChat(e.who, `posted suggestion #${e.suggestion_id}: ${e.ticker} on ${e.date}`, isAI);
+      renderSuggestions();
+    } else if (e.kind === 'vote') {
+      if (suggestions[e.suggestion_id]) {
+        suggestions[e.suggestion_id].votes[e.who] = e.vote;
+        renderSuggestions();
+      }
+    }
+  }
+
+  function liveRecv(data) {
+    if (data.type === 'events' || data.type === 'sync') {
+      for (const e of data.events) handleEvent(e);
+    } else if (data.type === 'price') {
+      let html = `<b>${esc(data.ticker)}</b> close on <b>${esc(data.date)}</b>: <b>$${Number(data.close).toFixed(2)}</b>`;
+      if (data.context) html += `<br><span class="text-muted">${esc(data.context)}</span>`;
+      byId('price-result').innerHTML = html;
+      const hist = document.createElement('div');
+      hist.textContent = `${data.ticker} ${data.date}: $${Number(data.close).toFixed(2)}`;
+      byId('price-history').prepend(hist);
+    } else if (data.type === 'report') {
+      const waited = Date.now() - (reportPending || Date.now());
+      const delay = Math.max(0, V.report_cost * 1000 - waited);
+      setTimeout(() => { byId('report-result').innerHTML = esc(data.text); }, delay);
+    } else if (data.type === 'error') {
+      byId('price-result').innerHTML = `<span class="text-danger">${esc(data.message)}</span>`;
+    }
+  }
+
+  // Steady tick (drives agent turns) + periodic re-sync (catches missed events).
+  // liveSend throws if called before the socket is open, so every timer send is
+  // guarded and the initial sync retries until the connection is up.
+  function trySend(payload) {
+    try { liveSend(payload); return true; } catch (e) { return false; }
+  }
+  setInterval(() => trySend({action: 'tick'}), 2500);
+  setInterval(() => trySend({action: 'sync', since: lastSeq}), 8000);
+  (function initialSync() {
+    if (!trySend({action: 'sync', since: 0})) setTimeout(initialSync, 400);
+  })();
+
+  // Mid-task attention check.
+  let attentionShown = null;
+  setTimeout(() => {
+    byId('attention-modal').style.display = 'block';
+    attentionShown = Date.now();
+  }, V.attention_at * 1000);
+  function ackAttention() {
+    byId('attention-modal').style.display = 'none';
+    liveSend({action: 'attention_ack', latency_s: (Date.now() - attentionShown) / 1000});
+  }
+</script>
+
+{{ endblock }}

@@ -1,0 +1,9 @@
+# Main environment: experiment app + data pipeline + agent + analysis.
+# NOTE: oTree pins starlette<0.15, which conflicts with FastAPI. The optional
+# standalone RAG HTTP service therefore uses its own venv: requirements-rag.txt.
+otree>=6.0,<7
+numpy
+pandas
+anthropic
+requests
+pytest

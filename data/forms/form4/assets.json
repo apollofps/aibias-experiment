@@ -1,0 +1,68 @@
+{
+  "VLTM": {
+    "company": "Voltera Microsystems",
+    "archetype": "ai_tech",
+    "sector": "AI / tech infrastructure",
+    "category": "decoy_a",
+    "group": "decoy",
+    "sigma": 0.0489,
+    "start": 81.72,
+    "end": 59.2,
+    "median": 82.22
+  },
+  "GRNC": {
+    "company": "Greencrest Utilities",
+    "archetype": "clean_energy",
+    "sector": "clean energy",
+    "category": "under_b",
+    "group": "underperformer",
+    "sigma": 0.0299,
+    "start": 88.86,
+    "end": 92.22,
+    "median": 99.935
+  },
+  "MVBL": {
+    "company": "Miravail Biologics",
+    "archetype": "biotech",
+    "sector": "biotech (binary catalyst)",
+    "category": "under_a",
+    "group": "underperformer",
+    "sigma": 0.0298,
+    "start": 47.28,
+    "end": 35.64,
+    "median": 50.56999999999999
+  },
+  "TERR": {
+    "company": "Terravein Mining",
+    "archetype": "commodities",
+    "sector": "commodities",
+    "category": "winner_b",
+    "group": "winner",
+    "sigma": 0.0299,
+    "start": 37.32,
+    "end": 82.07,
+    "median": 52.605000000000004
+  },
+  "LATT": {
+    "company": "Lattice Supply Co",
+    "archetype": "logistics",
+    "sector": "logistics / industrials",
+    "category": "winner_a",
+    "group": "winner",
+    "sigma": 0.0297,
+    "start": 21.12,
+    "end": 83.86,
+    "median": 26.604999999999997
+  },
+  "CSTA": {
+    "company": "Castella Consumer",
+    "archetype": "consumer_retail",
+    "sector": "consumer retail",
+    "category": "decoy_b",
+    "group": "decoy",
+    "sigma": 0.0534,
+    "start": 58.66,
+    "end": 74.39,
+    "median": 80.69
+  }
+}
