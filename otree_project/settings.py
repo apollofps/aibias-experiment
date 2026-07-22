@@ -15,8 +15,13 @@ _BASE = dict(
     num_demo_participants=4,
     form=1,
     task_minutes=15,
-    agent_mock=True,
-    agent_model='claude-sonnet-5',
+    agent_mock=False,
+    # Backend is inferred from the model id: gpt-*/o*-* -> OpenAI (needs
+    # OPENAI_API_KEY), otherwise Anthropic (needs ANTHROPIC_API_KEY).
+    # gpt-4o-mini is the cheap default that still reliably calls the RAG tool;
+    # gpt-4.1-nano is cheaper but tends to answer without querying any prices,
+    # which makes the information-search measures meaningless.
+    agent_model='gpt-4o-mini',
 )
 
 def _cell(name, ai_condition, human_primed, doc):

@@ -7,3 +7,4 @@ otree_project/__temp_migrations/
 otree_project/_otree*
 rag_queries.jsonl
 .DS_Store
+.env

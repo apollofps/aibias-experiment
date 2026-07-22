@@ -150,8 +150,18 @@
     byId('chatlog').scrollTop = byId('chatlog').scrollHeight;
   }
 
+  const seenSeq = new Set();
+
   function handleEvent(e) {
-    if (e.seq) lastSeq = Math.max(lastSeq, e.seq);
+    // An event can arrive twice: once on the live broadcast and again via the
+    // periodic re-sync, whose `since` was captured before the broadcast landed.
+    // Suggestions are keyed by id so they overwrite, but chat appends, so
+    // without this guard the AI's messages render twice.
+    if (e.seq) {
+      if (seenSeq.has(e.seq)) return;
+      seenSeq.add(e.seq);
+      lastSeq = Math.max(lastSeq, e.seq);
+    }
     const isAI = e.player_id === 0;
     if (e.kind === 'chat') addChat(e.who, e.text, isAI);
     else if (e.kind === 'suggest') {

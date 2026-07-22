@@ -148,11 +148,14 @@ def get_agent(group) -> TeamAgent:
         data = get_form(group.session)
         logger = ListLogger()
         rag = RagService(data, BiasConfig(enabled=False), logger=logger)
+        # Bot sessions always use the scripted agent: `otree test` would
+        # otherwise spend real API credits on every run.
+        is_bot = any(p.participant._is_bot for p in group.get_players())
         _agents[key] = TeamAgent(
             condition=group.session.config['ai_condition'],
             form_data=data, rag=rag,
-            model=group.session.config.get('agent_model', 'claude-sonnet-5'),
-            mock=group.session.config.get('agent_mock', True),
+            model=group.session.config.get('agent_model', 'gpt-4o-mini'),
+            mock=is_bot or group.session.config.get('agent_mock', True),
             min_interval_s=0.0)
         _agent_loggers[key] = logger
         _agent_seen[key] = 0

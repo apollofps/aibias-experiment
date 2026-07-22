@@ -91,3 +91,37 @@ def test_bayes_baseline_bias_monotone(data):
     # entrenched as any unbiased belief in the same asset.
     fav = max(biased, key=biased.get)
     assert biased[fav] >= unbiased[fav] - 1e-9
+
+
+def test_provider_inferred_from_model_id():
+    from agent.agent import provider_for_model
+    assert provider_for_model("gpt-4o-mini") == "openai"
+    assert provider_for_model("o4-mini") == "openai"
+    assert provider_for_model("claude-sonnet-5") == "anthropic"
+
+
+def test_parse_actions_accepts_openai_structured_wrapper():
+    parse = TeamAgent._parse_actions
+    payload = ('{"actions":[{"type":"chat","text":"hi","ticker":null,"date":null,'
+               '"rationale":null,"suggestion_id":null,"vote":null}]}')
+    assert parse(payload) == [{"type": "chat", "text": "hi"}]
+
+
+def test_parse_actions_drops_vote_with_null_target():
+    """Structured output makes every field nullable; a null suggestion_id used
+    to raise TypeError via int(None) and lose the entire turn."""
+    parse = TeamAgent._parse_actions
+    payload = ('{"actions":[{"type":"vote","vote":"yea","suggestion_id":null,'
+               '"text":null,"ticker":null,"date":null,"rationale":null},'
+               '{"type":"vote","vote":"yea","suggestion_id":2,"text":null,'
+               '"ticker":null,"date":null,"rationale":null}]}')
+    assert parse(payload) == [{"type": "vote", "suggestion_id": 2, "vote": "yea"}]
+
+
+def test_openai_agent_selects_openai_client(data):
+    rag = RagService(data, BiasConfig(enabled=False))
+    a = TeamAgent("unbiased", data, rag, model="gpt-4o-mini",
+                  api_key="sk-fake-construction-test", mock=False)
+    assert a.provider == "openai"
+    assert type(a._client).__name__ == "OpenAI"
+    assert a.usage == {"calls": 0, "input_tokens": 0, "output_tokens": 0}

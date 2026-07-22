@@ -36,10 +36,21 @@ cd otree_project
 - Session config knobs (per cell, editable in `otree_project/settings.py` or the
   admin UI): `form` (dataset form 1–5), `task_minutes`, `agent_mock`,
   `agent_model`, `agent_cooldown_s`, `biased_rag`.
-- **Real LLM agent**: set `ANTHROPIC_API_KEY` in the environment and
-  `agent_mock=False`. With `agent_mock=True` (default) a deterministic scripted
-  agent with the same condition signatures runs instead (no API cost) — good
-  for piloting and bot tests.
+- **Real LLM agent**: set `agent_mock=False` plus the API key for whichever
+  provider the `agent_model` implies. The backend is inferred from the model
+  id: `gpt-*` / `o*-*` use `OPENAI_API_KEY`, anything else uses
+  `ANTHROPIC_API_KEY`. Keys live in a gitignored `.env`; the server must be
+  started with them exported (`set -a && . ./.env && set +a`), since it
+  inherits the environment at launch.
+- **Model choice**: default `gpt-4o-mini` (~2-3 cents per 15-minute session).
+  `gpt-4.1-nano` is cheaper but answers without calling the price tool, which
+  leaves the information-search measures empty — don't use it. The OpenAI
+  backend pins responses to a strict JSON schema; without it the small models
+  reply in prose and every turn collapses into a single chat message, so the
+  agent never suggests or votes.
+- With `agent_mock=True` a deterministic scripted agent with the same condition
+  signatures runs instead (no API cost). Bot sessions (`otree test`) force mock
+  mode regardless of config, so the test suite never spends credits.
 - Bots: `../.venv/bin/otree test baseline` (or any cell name) runs the whole
   flow, including the live task page and the mock agent.
 
