@@ -168,6 +168,12 @@
   }
 
   function liveRecv(data) {
+    // The server batches a turn's payloads under `msgs` so a broadcast and a
+    // private reply can arrive together; tolerate a bare payload too.
+    for (const msg of (data && data.msgs) ? data.msgs : [data]) handleMessage(msg);
+  }
+
+  function handleMessage(data) {
     if (data.type === 'events' || data.type === 'sync') {
       for (const e of data.events) handleEvent(e);
     } else if (data.type === 'price') {

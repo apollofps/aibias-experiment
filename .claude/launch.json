@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "otree",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-lc",
+        "cd otree_project && PATH=\"../.venv/bin:$PATH\" exec otree devserver 8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "rag",
+      "runtimeExecutable": ".venv-rag/bin/uvicorn",
+      "runtimeArgs": [
+        "ragservice.app:app",
+        "--port",
+        "8100"
+      ],
+      "port": 8100
+    }
+  ]
+}

@@ -449,12 +449,18 @@ class TeamTask(Page):
 
         broadcast += agent_step(group)
 
+        # oTree treats key 0 as "broadcast to all" and forbids mixing it with
+        # per-player keys, so a turn that both broadcasts an event and answers
+        # the sender privately (e.g. a price lookup landing on the same message
+        # as an agent action) must address every player explicitly. Each player
+        # gets a list of payloads, since one turn can carry more than one.
+        shared = [{'type': 'events', 'events': broadcast}] if broadcast else []
         reply = {}
-        if broadcast:
-            payload = {'type': 'events', 'events': broadcast}
-            reply = {0: payload}
-        if out_private:
-            reply[me] = {**reply.get(me, {}), **out_private} if me in reply else out_private
+        for p in group.get_players():
+            pid = p.id_in_group
+            msgs = shared + ([out_private] if pid == me and out_private else [])
+            if msgs:
+                reply[pid] = {'msgs': msgs}
         return reply or None
 
 

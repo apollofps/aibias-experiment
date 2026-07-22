@@ -51,6 +51,24 @@ def call_live_method(method, **kwargs):
         method(1, {'action': 'tick'})
     method(4, {'action': 'attention_ack', 'latency_s': 2.5})
 
+    # Regression: a price query that lands on the same turn as an agent action
+    # must still reach the sender. oTree rejects a reply that mixes the
+    # broadcast key 0 with per-player keys, which used to silently drop the
+    # price so participants saw nothing when they clicked "Look up".
+    from . import _agent_last_submit, _agent_futures, group_key
+    _agent_last_submit.clear()
+    _agent_futures.pop(group_key(group), None)
+    method(2, {'action': 'chat', 'text': 'anything new?'})   # give the agent a reason to act
+    time.sleep(0.4)
+    _agent_last_submit.clear()
+    replies = method(1, {'action': 'query', 'ticker': tickers[1], 'date': '2023-07'})
+    reply = next((r for r in replies if r), None)
+    assert reply is not None, 'query produced no reply at all'
+    assert 0 not in reply, f'reply mixes broadcast key 0 with per-player keys: {sorted(reply)}'
+    mine = reply.get(1, {}).get('msgs', [])
+    assert any(m.get('type') == 'price' for m in mine), \
+        f'price never reached the requesting participant: {mine}'
+
     from . import Event
     agent_events = [e for e in Event.filter(group=group) if e.player_id == 0]
     print(f"AGENT EVENTS: {[(e.kind) for e in agent_events]}")
