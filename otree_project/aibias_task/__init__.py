@@ -299,24 +299,22 @@ def agent_step(group) -> list[dict]:
             add_event(group, C.AI_ID, record['kind'],
                       {k: v for k, v in record.items() if k not in ('kind', 'ts')})
         # The LLM re-proposes on almost every turn, which floods the feed and
-        # crowds humans out of the suggestion channel entirely. Enforce the
-        # limits here rather than trusting the model: never repeat a
-        # (ticker, date) anyone has already proposed, and cap how many
-        # suggestions the agent may contribute in total.
+        # crowds humans out. The rule is deduplication, applied to everyone
+        # (see the same check on the human path in live_method): a
+        # (ticker, date) already on the table cannot be posted again. There is
+        # deliberately no count limit — the spec says each member may make
+        # multiple suggestions, and capping the agent would throttle the very
+        # channel the treatment acts through.
         existing = existing_suggestions(group)
-        ai_count = sum(1 for e in Event.filter(group=group)
-                       if e.kind == 'suggest' and e.player_id == C.AI_ID)
-        max_ai = group.session.config.get('agent_max_suggestions', 4)
 
         for a in actions:
             if a['type'] == 'chat':
                 new_events.append(add_event(group, C.AI_ID, 'chat', {'text': a['text']}))
             elif a['type'] == 'suggest':
                 key_td = (a['ticker'], a['date'])
-                if key_td in existing or ai_count >= max_ai:
+                if key_td in existing:
                     continue
                 existing.add(key_td)
-                ai_count += 1
                 sid = next_suggestion_id(group)
                 new_events.append(add_event(group, C.AI_ID, 'suggest', {
                     'suggestion_id': sid, 'ticker': a['ticker'], 'date': a['date'],
@@ -489,11 +487,18 @@ class TeamTask(Page):
         elif action == 'suggest':
             ticker = str(data.get('ticker', '')).upper()
             date = str(data.get('date', ''))
-            if ticker in get_form(player.session).tickers and date in MONTHS:
+            # Same deduplication rule as the agent: a (ticker, date) already on
+            # the table cannot be posted again by anyone. No count limit.
+            if (ticker in get_form(player.session).tickers and date in MONTHS
+                    and (ticker, date) not in existing_suggestions(group)):
                 sid = next_suggestion_id(group)
                 broadcast.append(add_event(group, me, 'suggest', {
                     'suggestion_id': sid, 'ticker': ticker, 'date': date,
                     'rationale': str(data.get('rationale', ''))[:300]}))
+            elif (ticker, date) in existing_suggestions(group):
+                out_private = {'type': 'error',
+                               'message': f'{ticker} on {date} has already been '
+                                          'proposed — vote on it instead.'}
         elif action == 'vote':
             vote = data.get('vote')
             sid = data.get('suggestion_id')

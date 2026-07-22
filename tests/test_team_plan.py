@@ -44,3 +44,11 @@ def test_rebalance_cap_and_bad_dates():
 def test_duplicate_suggestions_deduplicated():
     plan = build_team_plan([("AAAA", "2023-01")] * 5 + [("BBBB", "2023-01")], TICKERS)
     assert plan.initial == {"AAAA": 0.5, "BBBB": 0.5}
+
+
+def test_duplicate_suggestions_collapse_in_the_plan():
+    """The app blocks duplicate (ticker, date) posts outright; the plan builder
+    is the second line of defence if any slip through."""
+    accepted = [("AAAA", "2023-01"), ("AAAA", "2023-01"), ("BBBB", "2023-01")]
+    plan = build_team_plan(accepted, TICKERS)
+    assert plan.initial == {"AAAA": 0.5, "BBBB": 0.5}
