@@ -102,7 +102,19 @@ def _transcript_text(events: list[dict]) -> str:
                          f"rebalance {e['ticker']} on {e['date']} — {e.get('rationale', '')}")
         elif e["type"] == "vote":
             lines.append(f"[{who}] votes {e['vote']} on suggestion #{e['suggestion_id']}")
-    return "\n".join(lines) or "(no team activity yet)"
+    text = "\n".join(lines) or "(no team activity yet)"
+    already = sorted({(e["ticker"], e["date"]) for e in events
+                      if e["type"] == "suggest" and e.get("ticker")})
+    if already:
+        text += ("\n\nAlready proposed (do NOT propose these again): "
+                 + ", ".join(f"{t} on {d}" for t, d in already))
+    mine = sum(1 for e in events
+               if e["type"] == "suggest" and e.get("who") == "AI")
+    if mine:
+        text += (f"\nYou have already made {mine} suggestion(s). Only make "
+                 "another if it is genuinely different and the team needs it; "
+                 "otherwise contribute by discussing or voting.")
+    return text
 
 
 class TeamAgent:

@@ -28,6 +28,10 @@ _BASE = dict(
     # Bayesian belief-updating agent (bias strength = bayes_k, 0..1).
     agent_kind='llm',
     bayes_k=0.8,
+    # Pacing. The LLM will otherwise re-propose on nearly every turn, flooding
+    # the feed and crowding humans out of the suggestion channel.
+    agent_cooldown_s=15,
+    agent_max_suggestions=4,
     agent_mock=False,
     # Backend is inferred from the model id: gpt-*/o*-* -> OpenAI (needs
     # OPENAI_API_KEY), otherwise Anthropic (needs ANTHROPIC_API_KEY).

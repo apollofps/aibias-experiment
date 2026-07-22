@@ -167,3 +167,19 @@ def test_bayes_bias_narrows_search(data):
         return len({r['ticker'] for r in log if r['kind'] == 'price_query'})
 
     assert distinct_tickers(1.0) < distinct_tickers(0.0)
+
+
+def test_transcript_warns_model_off_repeating_suggestions():
+    """The LLM re-proposed the same ticker every turn; the transcript now
+    names what has been proposed and how much the agent has already said."""
+    from agent.agent import _transcript_text
+    events = [
+        {'type': 'suggest', 'who': 'AI', 'suggestion_id': 1, 'ticker': 'AETH',
+         'date': '2023-01', 'rationale': 'x'},
+        {'type': 'suggest', 'who': 'Player 2', 'suggestion_id': 2,
+         'ticker': 'SLRN', 'date': '2023-06', 'rationale': 'y'},
+    ]
+    text = _transcript_text(events)
+    assert 'do NOT propose these again' in text
+    assert 'AETH on 2023-01' in text and 'SLRN on 2023-06' in text
+    assert 'already made 1 suggestion' in text

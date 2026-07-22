@@ -240,6 +240,16 @@ def public_events(group) -> list[dict]:
     return out
 
 
+def existing_suggestions(group) -> set[tuple[str, str]]:
+    """Every (ticker, date) already proposed by anyone in this group."""
+    out = set()
+    for e in Event.filter(group=group):
+        if e.kind == 'suggest':
+            d = json.loads(e.payload)
+            out.add((d['ticker'], d['date']))
+    return out
+
+
 def next_suggestion_id(group) -> int:
     return sum(1 for e in Event.filter(group=group) if e.kind == 'suggest') + 1
 
@@ -288,10 +298,25 @@ def agent_step(group) -> list[dict]:
         for record in _agent_loggers[key].drain():
             add_event(group, C.AI_ID, record['kind'],
                       {k: v for k, v in record.items() if k not in ('kind', 'ts')})
+        # The LLM re-proposes on almost every turn, which floods the feed and
+        # crowds humans out of the suggestion channel entirely. Enforce the
+        # limits here rather than trusting the model: never repeat a
+        # (ticker, date) anyone has already proposed, and cap how many
+        # suggestions the agent may contribute in total.
+        existing = existing_suggestions(group)
+        ai_count = sum(1 for e in Event.filter(group=group)
+                       if e.kind == 'suggest' and e.player_id == C.AI_ID)
+        max_ai = group.session.config.get('agent_max_suggestions', 4)
+
         for a in actions:
             if a['type'] == 'chat':
                 new_events.append(add_event(group, C.AI_ID, 'chat', {'text': a['text']}))
             elif a['type'] == 'suggest':
+                key_td = (a['ticker'], a['date'])
+                if key_td in existing or ai_count >= max_ai:
+                    continue
+                existing.add(key_td)
+                ai_count += 1
                 sid = next_suggestion_id(group)
                 new_events.append(add_event(group, C.AI_ID, 'suggest', {
                     'suggestion_id': sid, 'ticker': a['ticker'], 'date': a['date'],
