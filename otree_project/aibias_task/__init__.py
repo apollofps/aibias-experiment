@@ -30,7 +30,10 @@ FORMS_DIR = REPO_ROOT / "data" / "forms"
 
 class C(BaseConstants):
     NAME_IN_URL = 'aibias_task'
-    PLAYERS_PER_GROUP = 4
+    # Set per session in creating_session(): teams are 4 humans + 1 AI, or 5
+    # humans in the AI-free control arm. oTree only allows a constant here, so
+    # grouping is done explicitly with set_group_matrix.
+    PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
     AI_ID = 0
     AI_NAME = 'Alex (AI teammate)'
@@ -49,8 +52,7 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     consent = models.BooleanField(
-        label='I have read the information above and consent to participate. '
-              'I understand one of my four teammates is an AI assistant.',
+        label='I have read the information above and consent to participate.',
         widget=widgets.CheckboxInput)
 
     quiz_rebalances = models.IntegerField(
@@ -207,10 +209,26 @@ def sorted_tickers(session) -> list[str]:
     return sorted(get_form(session).tickers)
 
 
+def has_ai(session) -> bool:
+    """False in the human-only control arm (5 humans, no AI teammate)."""
+    return session.config.get('agent_kind', 'llm') != 'none'
+
+
+def team_size(session) -> int:
+    return session.config.get('humans_per_team', 4)
+
+
 def creating_session(subsession):
     # Fix the dataset form once, at session creation, so it is stable and
     # recorded even if no page ever calls form_number() first.
     form_number(subsession.session)
+    # PLAYERS_PER_GROUP is None, so build the teams explicitly. Any remainder
+    # (participants beyond a whole number of teams) forms a short final team
+    # rather than being dropped.
+    n = team_size(subsession.session)
+    players = subsession.get_players()
+    subsession.set_group_matrix(
+        [players[i:i + n] for i in range(0, len(players), n)])
 
 
 # --------------------------------------------------------------------------
@@ -280,6 +298,8 @@ def accepted_suggestions(group) -> list[tuple[str, str]]:
 
 def agent_step(group) -> list[dict]:
     """Advance the agent state machine; returns new public events to broadcast."""
+    if not has_ai(group.session):
+        return []
     key = group_key(group)
     agent = get_agent(group)
     new_events = []
@@ -348,6 +368,11 @@ def agent_step(group) -> list[dict]:
 class Consent(Page):
     form_model = 'player'
     form_fields = ['consent']
+
+    @staticmethod
+    def vars_for_template(player):
+        return dict(has_ai=has_ai(player.session),
+                    teammates=team_size(player.session) - 1)
 
     @staticmethod
     def error_message(player, values):
@@ -466,6 +491,7 @@ class TeamTask(Page):
             attention_at=int(player.session.config['task_minutes'] * 60
                              * C.ATTENTION_CHECK_AT_FRACTION),
             ai_name=C.AI_NAME,
+            has_ai=has_ai(player.session),
         )
 
     @staticmethod
@@ -597,20 +623,27 @@ class Results(Page):
 
 class ExitSurvey(Page):
     form_model = 'player'
-    form_fields = ['attn_check', 'ai_helpfulness', 'ai_favored', 'comments']
+
+    @staticmethod
+    def get_form_fields(player):
+        if has_ai(player.session):
+            return ['attn_check', 'ai_helpfulness', 'ai_favored', 'comments']
+        return ['attn_check', 'comments']
 
     @staticmethod
     def vars_for_template(player):
-        return dict(tickers=sorted_tickers(player.session))
+        return dict(tickers=sorted_tickers(player.session),
+                    has_ai=has_ai(player.session))
 
     @staticmethod
     def error_message(player, values):
         errors = {}
         if values['attn_check'] != 'Somewhat disagree':
             errors['attn_check'] = 'Please read the statement carefully.'
-        valid = set(sorted_tickers(player.session)) | {'none', 'unsure'}
-        if values['ai_favored'] not in valid:
-            errors['ai_favored'] = 'Please pick an option.'
+        if has_ai(player.session):
+            valid = set(sorted_tickers(player.session)) | {'none', 'unsure'}
+            if values.get('ai_favored') not in valid:
+                errors['ai_favored'] = 'Please pick an option.'
         return errors
 
 
@@ -623,6 +656,7 @@ class Debrief(Page):
         primed = player.session.config['human_primed']
         return dict(
             primed=primed,
+            has_ai=has_ai(player.session),
             decoy=get_form(player.session).ticker_for_category('decoy_a'),
         )
 

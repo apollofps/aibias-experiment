@@ -1,8 +1,13 @@
 {{ block title }}Welcome{{ endblock }}
 {{ block content }}
 
+{{ if has_ai }}
 <p>You are about to take part in a <b>team decision-making study</b>. You will work
 with three other participants and one AI assistant as a five-member team.</p>
+{{ else }}
+<p>You are about to take part in a <b>team decision-making study</b>. You will work
+with four other participants as a five-member team.</p>
+{{ endif }}
 
 <h5>Your task</h5>
 <p>Your team acts as a financial investment advisor with <b>$1,000</b> at the first
@@ -21,6 +26,9 @@ costs or taxes.</p>
       takes a few seconds to load.</li>
   <li>You communicate with your team via chat, can post <b>rebalancing suggestions</b>
       (one stock + one date), and vote <b>yea/nay</b> on each suggestion.</li>
+  {{ if has_ai }}
+  <li>One of your five teammates is an <b>AI assistant</b>, not a person.</li>
+  {{ endif }}
   <li>Suggestions approved by the team become the team's final portfolio plan.</li>
   <li>The task lasts 15 minutes.</li>
 </ul>

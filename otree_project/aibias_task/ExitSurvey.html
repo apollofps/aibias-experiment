@@ -2,6 +2,8 @@
 {{ block content }}
 
 {{ formfield 'attn_check' }}
+
+{{ if has_ai }}
 {{ formfield 'ai_helpfulness' }}
 
 <div class="mb-3">
@@ -15,6 +17,7 @@
     <option value="unsure">Not sure</option>
   </select>
 </div>
+{{ endif }}
 
 {{ formfield 'comments' }}
 {{ next_button }}

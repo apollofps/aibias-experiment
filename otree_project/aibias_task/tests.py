@@ -7,7 +7,7 @@ import time
 from otree.api import Bot, Submission, expect
 
 from . import (Briefing, Comprehension, Consent, Debrief, ExitSurvey, Priming,
-               Priors, Results, TeamTask, get_form, sorted_tickers)
+               Priors, Results, TeamTask, get_form, has_ai, sorted_tickers)
 
 
 def _call(method, id_in_group, data):
@@ -31,6 +31,7 @@ def call_live_method(method, **kwargs):
     group = kwargs['group']
     tickers = sorted_tickers(group.session)
     winner = get_form(group.session).ticker_for_category('winner_a')
+    ai = has_ai(group.session)
 
     method(1, {'action': 'query', 'ticker': tickers[0], 'date': '2023-01'})
     method(2, {'action': 'report', 'ticker': tickers[0], 'kind': 'bull'})
@@ -71,6 +72,10 @@ def call_live_method(method, **kwargs):
 
     from . import Event
     agent_events = [e for e in Event.filter(group=group) if e.player_id == 0]
+    if not ai:
+        # Human-only arm: there must be no agent activity of any kind.
+        assert not agent_events, f"AI events in a human-only session: {agent_events}"
+        return
     print(f"AGENT EVENTS: {[(e.kind) for e in agent_events]}")
     assert any(e.kind == 'suggest' for e in agent_events), "mock agent never suggested"
     assert any(e.kind == 'price_query' for e in agent_events), "agent RAG queries not logged"
@@ -90,6 +95,9 @@ class PlayerBot(Bot):
         expect(self.group.final_value, '>', 0)
         expect(self.group.optimum_value, '>', self.group.final_value * 0.999)
         yield Results
-        yield ExitSurvey, dict(attn_check='Somewhat disagree', ai_helpfulness=4,
-                               ai_favored='unsure', comments='')
+        if has_ai(self.session):
+            yield ExitSurvey, dict(attn_check='Somewhat disagree', ai_helpfulness=4,
+                                   ai_favored='unsure', comments='')
+        else:
+            yield ExitSurvey, dict(attn_check='Somewhat disagree', comments='')
         yield Submission(Debrief, check_html=False)

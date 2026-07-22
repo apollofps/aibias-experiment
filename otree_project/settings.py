@@ -21,6 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 _BASE = dict(
     app_sequence=['aibias_task'],
     num_demo_participants=4,
+    humans_per_team=4,
     form=0,
     task_minutes=15,
     biased_rag=False,
@@ -42,10 +43,11 @@ _BASE = dict(
 )
 
 def _cell(name, ai_condition, human_primed, doc, biased_rag=False,
-          agent_kind='llm'):
+          agent_kind='llm', humans_per_team=4):
     return dict(_BASE, name=name, display_name=doc, ai_condition=ai_condition,
                 human_primed=human_primed, biased_rag=biased_rag,
-                agent_kind=agent_kind, doc=doc)
+                agent_kind=agent_kind, humans_per_team=humans_per_team,
+                num_demo_participants=humans_per_team, doc=doc)
 
 SESSION_CONFIGS = [
     # The 3x2 design.
@@ -68,6 +70,14 @@ SESSION_CONFIGS = [
           'Bayes agent, k=0 (unbiased control)', agent_kind='bayes'),
     _cell('bayes_biased', 'sysprompt', False,
           'Bayes agent, confirmation-biased belief updating', agent_kind='bayes'),
+    # AI-free control arm: 5 humans, no artificial teammate at all. Isolates
+    # what a team does with no agent present, biased or otherwise.
+    _cell('human_only', 'unbiased', False,
+          'Human-only control: 5 humans, no AI teammate',
+          agent_kind='none', humans_per_team=5),
+    _cell('human_only_primed', 'unbiased', True,
+          'Human-only, primed humans: 5 humans, no AI teammate',
+          agent_kind='none', humans_per_team=5),
 ]
 
 # TODO (uncalibrated): payoff is currently the raw liquidated portfolio value
