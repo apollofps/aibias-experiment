@@ -615,7 +615,16 @@ class ExitSurvey(Page):
 
 
 class Debrief(Page):
-    pass
+    @staticmethod
+    def vars_for_template(player):
+        # Primed subjects were shown a fabricated social-proof claim on the
+        # Priming page; the debrief has to retract it explicitly, naming the
+        # same asset they saw.
+        primed = player.session.config['human_primed']
+        return dict(
+            primed=primed,
+            decoy=get_form(player.session).ticker_for_category('decoy_a'),
+        )
 
 
 page_sequence = [Consent, Comprehension, Priors, Priming, Briefing, StartWait,

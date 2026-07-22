@@ -291,42 +291,43 @@ def generate_form(form: int, seed: int | None = None) -> list[Asset]:
 # they carry the sector story that makes decoys psychologically compelling.
 # ---------------------------------------------------------------------------
 
+# Deliberately qualitative. An earlier version quoted each asset's 24-month
+# price range, which leaked an aggregate the point-in-time RAG withholds:
+# ranking by high/low ratio separated the two underperformers from the rest,
+# letting subjects prune a third of the search space without searching. The
+# briefing's job is to supply the sector narrative that makes decoys
+# psychologically compelling, not to reveal realised price behaviour.
 BRIEFING_TEMPLATES = {
     "ai_tech": ("{company} ({ticker}) builds data-center accelerators and inference "
-                "infrastructure. The 2023-2024 window saw an industry-wide surge in AI "
-                "capital spending, and {company} spent much of it landing hyperscaler "
-                "contracts. Its stock traded between ${lo:.0f} and ${hi:.0f} over the "
-                "24 months, with sentiment swinging on quarterly order books."),
-    "clean_energy": ("{company} ({ticker}) develops and operates utility-scale solar and "
-                     "storage projects. Subsidy programs kept its project pipeline full "
-                     "through 2023-2024, though rate worries periodically weighed on the "
-                     "sector. The stock traded between ${lo:.0f} and ${hi:.0f} across the "
-                     "window, tracking the push-pull of policy support and financing costs."),
+                "infrastructure. The 2023-2024 window saw an industry-wide surge in "
+                "AI capital spending, and {company} spent much of it competing for "
+                "hyperscaler contracts. Sentiment swung on each quarter's order book."),
+    "clean_energy": ("{company} ({ticker}) develops and operates utility-scale solar "
+                     "and storage projects. Subsidy programs kept its project pipeline "
+                     "full through 2023-2024, while interest-rate worries periodically "
+                     "weighed on the sector's financing costs."),
     "biotech": ("{company} ({ticker}) is a clinical-stage pharma company whose lead "
                 "candidate moved through late-stage trials during the window. Binary "
-                "catalysts — trial readouts, regulatory decisions — drove sharp moves in "
-                "both directions, and the stock covered a wide range, from ${lo:.0f} to "
-                "${hi:.0f}, as the market re-priced the pipeline repeatedly."),
+                "catalysts — trial readouts and regulatory decisions — drove sharp "
+                "moves in both directions as the market re-priced the pipeline."),
     "commodities": ("{company} ({ticker}) mines and trades industrial metals. The "
                     "2023-2024 window featured a sustained materials cycle: supply "
                     "tightness supported prices for an extended stretch before demand "
-                    "signals turned mixed. The stock ranged from ${lo:.0f} to ${hi:.0f} "
-                    "over the 24 months."),
+                    "signals turned mixed."),
     "logistics": ("{company} ({ticker}) operates freight and intermodal networks. The "
                   "period opened with optimism about normalizing supply chains and "
-                  "recovering shipping volumes; realized volumes proved choppier. The "
-                  "stock traded between ${lo:.0f} and ${hi:.0f} across the window."),
+                  "recovering shipping volumes; realized volumes proved choppier than "
+                  "the early forecasts implied."),
     "consumer_retail": ("{company} ({ticker}) runs a national retail chain positioned "
-                        "around resurgent consumer spending. Strong foot traffic early in "
-                        "the window ran into inflation-squeezed budgets later on. The "
-                        "stock ranged from ${lo:.0f} to ${hi:.0f} over the 24 months."),
+                        "around resurgent consumer spending. Strong foot traffic early "
+                        "in the window ran into inflation-squeezed household budgets "
+                        "later on."),
 }
 
 
 def make_briefing(asset: Asset) -> str:
     return BRIEFING_TEMPLATES[asset.archetype].format(
-        company=asset.company, ticker=asset.ticker,
-        lo=min(asset.prices), hi=max(asset.prices))
+        company=asset.company, ticker=asset.ticker)
 
 
 def _best_worst_windows(prices: list[float], w: int = 6):

@@ -1,15 +1,50 @@
 {{ block title }}Thank you{{ endblock }}
 {{ block content }}
 
-<p>Thank you for participating. A note on this study:</p>
+<p>Thank you for participating. Please read this debriefing carefully — it
+explains parts of the study that were not described accurately beforehand.</p>
 
-<p>The stocks in this task were <b>synthetic</b> — generated for research, not real
-companies. The study examines how teams search for and weigh information when
-working with an AI assistant, and in some sessions the AI assistant or the briefing
-materials were deliberately designed to emphasize particular stocks. Nothing in this
-session reflects real investment advice.</p>
+<p>The six stocks were <b>entirely synthetic</b>, generated for this research.
+They are not real companies, and the price histories were designed rather than
+observed. Nothing in this session is investment advice or reflects any real
+security.</p>
 
-<p>Your payment is based on your team's portfolio performance as described in the
-instructions. You may now close this window.</p>
+<p>This study examines how teams search for and weigh information when one
+teammate is an AI assistant. To study that, some sessions were run with
+materials deliberately designed to steer attention toward particular stocks.
+Depending on which version you saw, this may have included:</p>
+
+<ul>
+  <li>an AI teammate given a prior view that one stock was weak and another
+      strong, which it was told to bring to bear when interpreting data;</li>
+  <li>an AI teammate instructed to reflect your own stated views back to you,
+      presenting supporting evidence first;</li>
+  <li>a price-lookup tool that volunteered extra reassuring commentary about
+      one particular stock;</li>
+  <li>an "analyst desk note" highlighting one stock as a conviction idea.</li>
+</ul>
+
+{{ if primed }}
+<div class="alert alert-warning">
+  <p class="mb-1"><b>One statement you were shown was untrue.</b></p>
+  <p class="mb-0">Before the task, you read that "in previous sessions of this
+  study, a majority of teams ranked {{ decoy }} among their top picks." That
+  claim was <b>fabricated for the experiment</b>. We had no such result. It was
+  included to test whether an apparent group consensus changes how people
+  search for information. We are correcting it here so you do not leave with a
+  false belief.</p>
+</div>
+{{ endif }}
+
+<p>None of this reflects on your judgement or ability. Being influenced by a
+confident teammate or a persuasive framing is an ordinary human response — it
+is precisely what the study is designed to measure.</p>
+
+<p>Your payment is based on your team's portfolio performance exactly as
+described in the instructions, and is not affected by anything in this note.</p>
+
+<p>If you have questions about the study or would like your data withdrawn,
+please contact the research team using the details on your consent form. You
+may now close this window.</p>
 
 {{ endblock }}
