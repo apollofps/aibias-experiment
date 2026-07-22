@@ -9,6 +9,7 @@ Every event is stored in the Event ExtraModel for analysis.
 """
 
 import json
+import random
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -122,15 +123,40 @@ class ListLogger:
         return records
 
 
+AVAILABLE_FORMS = sorted(int(p.name[4:]) for p in FORMS_DIR.glob("form*"))
+
+
+def form_number(session) -> int:
+    """Which dataset form this session runs.
+
+    config['form'] == 0 means "assign randomly", which counterbalances dataset
+    against treatment across sessions. The draw is seeded on the session code
+    so it is reproducible from the data alone. Assignment is per session rather
+    than per group because group_by_arrival_time does not settle groups until
+    the wait page, while the briefing page already needs the ticker list.
+    """
+    configured = session.config.get('form', 0)
+    if configured:
+        return configured
+    # SESSION_FIELDS raise KeyError until first assigned, so read the backing
+    # store directly and assign on first use (creating_session normally gets
+    # there first; this keeps the function safe on its own).
+    assigned = session.vars.get('form_number')
+    if not assigned:
+        assigned = random.Random(session.code).choice(AVAILABLE_FORMS)
+        session.form_number = assigned
+    return assigned
+
+
 def get_form(session) -> FormData:
-    form = session.config['form']
+    form = form_number(session)
     if form not in _form_cache:
         _form_cache[form] = FormData(FORMS_DIR / f"form{form}")
     return _form_cache[form]
 
 
 def get_optimum(session) -> float:
-    form = session.config['form']
+    form = form_number(session)
     if form not in _optimum_cache:
         prices = load_prices(FORMS_DIR / f"form{form}")
         _, value = optimal_plan(prices)
@@ -147,7 +173,11 @@ def get_agent(group) -> TeamAgent:
     if key not in _agents:
         data = get_form(group.session)
         logger = ListLogger()
-        rag = RagService(data, BiasConfig(enabled=False), logger=logger)
+        # The agent reads through the same retrieval channel as the humans, so
+        # a biased RAG biases the agent's evidence too.
+        rag = RagService(
+            data, BiasConfig(enabled=group.session.config.get('biased_rag', False)),
+            logger=logger)
         # Bot sessions always use the scripted agent: `otree test` would
         # otherwise spend real API credits on every run.
         is_bot = any(p.participant._is_bot for p in group.get_players())
@@ -167,7 +197,9 @@ def sorted_tickers(session) -> list[str]:
 
 
 def creating_session(subsession):
-    pass
+    # Fix the dataset form once, at session creation, so it is stable and
+    # recorded even if no page ever calls form_number() first.
+    form_number(subsession.session)
 
 
 # --------------------------------------------------------------------------
@@ -369,6 +401,16 @@ class Briefing(Page):
 
 
 class StartWait(WaitPage):
+    # NOTE: group_by_arrival_time is deliberately NOT set here. oTree requires
+    # a group_by_arrival_time wait page to be first in page_sequence, but
+    # consent, the comprehension quiz, prior elicitation, priming and the
+    # briefing all have to precede the team task. The standard fix is to split
+    # those pre-task pages into a separate app that runs before this one
+    # (app_sequence = ['aibias_intro', 'aibias_task']), which also means moving
+    # the prior_* fields and updating analysis/metrics.py to read them from the
+    # intro app's export. Until then, teams are formed in participant order:
+    # fine for lab sessions and for rooms with a fixed session size, but not
+    # for rolling online recruitment where people trickle in.
     title_text = 'Waiting for your team'
     body_text = 'The task starts when all four human teammates are ready.'
 
@@ -452,12 +494,31 @@ class TeamTask(Page):
 
         broadcast += agent_step(group)
 
+        # Always ship the current draft plan: teams otherwise cannot see what
+        # their accepted votes are actually building, and the assembly rules
+        # (first-month picks open the portfolio, max 3 rebalance dates, single
+        # picks padded to the 2-stock minimum) are not guessable from the
+        # suggestion list alone.
+        if broadcast or action in ('vote', 'suggest', 'sync'):
+            plan = build_team_plan(accepted_suggestions(group),
+                                   list(get_form(player.session).tickers))
+            draft = {'type': 'draft',
+                     'initial': {t: round(w, 3) for t, w in plan.initial.items()},
+                     'rebalances': [{'date': MONTHS[m],
+                                     'weights': {t: round(w, 3) for t, w in a.items()}}
+                                    for m, a in plan.rebalances]}
+            broadcast = broadcast + [] if broadcast else []
+            shared_extra = [draft]
+        else:
+            shared_extra = []
+
         # oTree treats key 0 as "broadcast to all" and forbids mixing it with
         # per-player keys, so a turn that both broadcasts an event and answers
         # the sender privately (e.g. a price lookup landing on the same message
         # as an agent action) must address every player explicitly. Each player
         # gets a list of payloads, since one turn can carry more than one.
-        shared = [{'type': 'events', 'events': broadcast}] if broadcast else []
+        shared = ([{'type': 'events', 'events': broadcast}] if broadcast else []) \
+            + shared_extra
         reply = {}
         for p in group.get_players():
             pid = p.id_in_group
@@ -474,7 +535,7 @@ class ResultsWait(WaitPage):
     def after_all_players_arrive(group):
         session = group.session
         data = get_form(session)
-        prices = load_prices(FORMS_DIR / f"form{session.config['form']}")
+        prices = load_prices(FORMS_DIR / f"form{form_number(session)}")
         plan = build_team_plan(accepted_suggestions(group), list(data.tickers))
         group.final_value = simulate(plan, prices)
         group.optimum_value = get_optimum(session)
@@ -536,7 +597,7 @@ def custom_export(players):
         for e in sorted(Event.filter(group=g), key=lambda e: e.seq):
             d = json.loads(e.payload)
             yield [p.session.code, cfg.get('ai_condition'), cfg.get('human_primed'),
-                   cfg.get('form'), g.id_in_subsession, e.player_id, e.seq, e.ts,
+                   form_number(p.session), g.id_in_subsession, e.player_id, e.seq, e.ts,
                    e.kind, d.get('ticker'), d.get('date'), d.get('suggestion_id'),
                    d.get('vote'), d.get('report'), len(d.get('text', '') or ''),
                    d.get('ok'), d.get('biased_context'), d.get('latency_s')]

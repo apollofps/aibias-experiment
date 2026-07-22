@@ -54,6 +54,10 @@
 
   <div class="col-md-7">
     <div class="panel">
+      <h6>Your team's current plan <small class="text-muted">(from approved suggestions)</small></h6>
+      <div id="draft" class="small">Nothing approved yet — the portfolio would start equally split across all six stocks.</div>
+    </div>
+    <div class="panel">
       <h6>Team suggestions &amp; votes</h6>
       <div id="suggestions"></div>
     </div>
@@ -142,6 +146,22 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  function fmtWeights(w) {
+    return Object.keys(w).sort().map(t =>
+      `<b>${esc(t)}</b> ${Math.round(w[t] * 100)}%`).join(' &middot; ');
+  }
+
+  function renderDraft(d) {
+    const parts = [`<div>Start (2023-01): ${fmtWeights(d.initial)}</div>`];
+    for (const r of d.rebalances) {
+      parts.push(`<div>Rebalance ${esc(r.date)}: ${fmtWeights(r.weights)}</div>`);
+    }
+    const left = 3 - d.rebalances.length;
+    parts.push(`<div class="text-muted mt-1">${left} of 3 rebalancing ` +
+               `opportunit${left === 1 ? 'y' : 'ies'} left.</div>`);
+    byId('draft').innerHTML = parts.join('');
+  }
+
   function addChat(who, text, isAI) {
     const div = document.createElement('div');
     div.className = 'msg' + (isAI ? ' ai' : '');
@@ -197,6 +217,8 @@
       const waited = Date.now() - (reportPending || Date.now());
       const delay = Math.max(0, V.report_cost * 1000 - waited);
       setTimeout(() => { byId('report-result').innerHTML = esc(data.text); }, delay);
+    } else if (data.type === 'draft') {
+      renderDraft(data);
     } else if (data.type === 'error') {
       byId('price-result').innerHTML = `<span class="text-danger">${esc(data.message)}</span>`;
     }

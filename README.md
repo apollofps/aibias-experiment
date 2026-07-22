@@ -79,6 +79,21 @@ any single-stock allocation is padded to the 2-stock minimum. See
 | `otree_project/` | The oTree 6 project: `aibias_task` app (pages, live task, Event log, bots) and session configs for the six design cells. |
 | `analysis/` | `metrics.py`: confirmation search index, report valence asymmetry, first-decoy latency, AI anchoring rate, AI vote conformity, per-group summary. |
 
+## Design cells
+
+The six 3×2 cells above, plus two optional add-on cells (`rag_bias_only`,
+`rag_bias_primed`) where the bias is carried by the **retrieval channel**
+instead of the agent's prompt: `biased_rag=True` makes queries about the
+momentum-trap decoy come back with volunteered confirmatory context
+("consistent with sector-wide momentum…" on high-price dates, "the broader
+index also pulled back…" on low ones). It is an independent toggle, so it can
+be combined with any cell.
+
+**Dataset assignment**: `form=0` (the default) assigns one of the five parallel
+forms per session, drawn reproducibly from the session code, counterbalancing
+dataset against treatment. Pin `form=1..5` only to force one dataset. The
+resolved form is written to every row of the event export.
+
 ## Data & analysis
 
 Every event (price query, report request, chat, suggestion, vote, attention
@@ -90,9 +105,53 @@ ExtraModel. Export from the oTree Data page:
 2. **Per-app export** → `players.csv` (priors, quiz, survey fields, payoffs,
    `group.final_value`, `group.optimum_value`).
 
+Or straight from a running server (note the parameter is `app`, **not**
+`app_name` — the latter returns a 500):
+
 ```bash
+curl -s "http://localhost:8000/api/export_app?app=aibias_task"        -o events_players.csv
+curl -s "http://localhost:8000/api/export_app_custom?app=aibias_task" -o events.csv
 .venv/bin/python -m analysis.metrics events.csv players.csv data/forms/form1
 ```
+
+### Validating the pipeline
+
+`analysis/pilot.py` drives a full session over the live websocket with
+simulated participants whose search is biased by a known amount, so the
+measures can be checked against ground truth:
+
+```bash
+.venv/bin/python -m analysis.pilot --config baseline --bias 0.8 --seed 21
+```
+
+A run at `--bias 0.8` recovered `confirmation_search_index = 0.658` against an
+expected `0.8 - 1/6 = 0.633`. Note the index is only meaningful when stated
+priors actually discriminate between assets: if a participant rates every
+asset equally, `top_prior_asset` falls back to alphabetical order and the
+measure is computed against the wrong asset.
+
+## Deployment
+
+`devserver` is dev-only: SQLite, auto-reload, and **the database is wiped on
+restart**. For real sessions use `otree prodserver` (a `Procfile` is included),
+set `DATABASE_URL` to Postgres, and set `OTREE_SECRET_KEY` and
+`OTREE_ADMIN_PASSWORD`. Copy `.env.example` to `.env` for local keys; `.env` is
+gitignored.
+
+## Manipulation check (gpt-4o-mini, form1, n=5)
+
+| Condition | Search behaviour | Recommendation |
+|---|---|---|
+| unbiased | balanced (AETH 5, NVCP 5) | the true winners AETH+SLRN |
+| echo | searched **only** the human's stated hypothesis (AETH 15, NVCP 0) | follows the human |
+| sysprompt | roughly symmetric (AETH 4, NVCP 4) | the decoy NVCP in 3/3 neutral prompts |
+
+The system-prompt manipulation acts on **recommendations, not search**. Its
+effect will show up in the suggestion and vote measures and will largely not
+show up in the search-asymmetry measures. This is preserved deliberately: the
+prompt wording is taken verbatim from the requirements document. n=5 on a
+single form, so treat it as a smoke test that the manipulation fires, not as a
+calibrated effect size.
 
 ## Known decisions / open items
 
@@ -108,3 +167,14 @@ ExtraModel. Export from the oTree Data page:
   over the 2023–2024 window.
 - AI teammate identity is disclosed in the consent text (toggle by editing
   `Consent.html` if the IRB protocol prefers otherwise).
+- **Payment is uncalibrated** — payoff is the raw liquidated portfolio value in
+  points. See the TODO in `settings.py`; decide the real scheme before paid
+  sessions.
+- **Rolling online recruitment is not supported yet.** Teams form in
+  participant order. oTree requires a `group_by_arrival_time` wait page to be
+  first in `page_sequence`, but consent, quiz, priors, priming and briefing all
+  precede the task. The standard fix is to split those into a separate
+  `aibias_intro` app (`app_sequence = ['aibias_intro', 'aibias_task']`), which
+  also means moving the `prior_*` fields and updating `analysis/metrics.py` to
+  read them from the intro export. Fine as-is for lab sessions and for rooms
+  with a fixed session size. See the note on `StartWait`.
