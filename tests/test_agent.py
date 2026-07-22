@@ -125,3 +125,45 @@ def test_openai_agent_selects_openai_client(data):
     assert a.provider == "openai"
     assert type(a._client).__name__ == "OpenAI"
     assert a.usage == {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+
+
+def test_bayes_teammate_emits_valid_actions_and_logs_search(data):
+    """The Bayes agent must satisfy the same contract as the LLM agent:
+    .act() returns protocol actions, and its queries go through the logged RAG
+    so search metrics see them."""
+    from agent.baseline_bayes import BayesTeamAgent
+    log = []
+    rag = RagService(data, BiasConfig(enabled=False), logger=log.append)
+    a = BayesTeamAgent('sysprompt', data, rag, confirmation_k=0.8, seed=3)
+    winner = data.ticker_for_category('winner_a')
+    events = [{'type': 'suggest', 'who': 'P1', 'suggestion_id': 1,
+               'ticker': winner, 'date': '2023-01'}]
+    actions = a.act(events, force=True)
+    assert any(x['type'] == 'suggest' for x in actions)
+    assert any(x['type'] == 'vote' and x['suggestion_id'] == 1 for x in actions)
+    assert [r for r in log if r['kind'] == 'price_query'], 'search not logged'
+    for x in actions:
+        assert x['type'] in ('chat', 'suggest', 'vote')
+
+
+def test_bayes_unbiased_condition_forces_k_zero(data):
+    from agent.baseline_bayes import BayesTeamAgent
+    rag = RagService(data, BiasConfig(enabled=False))
+    assert BayesTeamAgent('unbiased', data, rag, confirmation_k=0.9).confirmation_k == 0.0
+    assert BayesTeamAgent('sysprompt', data, rag, confirmation_k=0.9).confirmation_k == 0.9
+
+
+def test_bayes_bias_narrows_search(data):
+    """Higher confirmation_k should concentrate queries on fewer assets."""
+    from agent.baseline_bayes import BayesTeamAgent
+
+    def distinct_tickers(k):
+        log = []
+        rag = RagService(data, BiasConfig(enabled=False), logger=log.append)
+        a = BayesTeamAgent('sysprompt', data, rag, confirmation_k=k, seed=5,
+                           queries_per_turn=4)
+        for _ in range(12):
+            a.act([], force=True)
+        return len({r['ticker'] for r in log if r['kind'] == 'price_query'})
+
+    assert distinct_tickers(1.0) < distinct_tickers(0.0)

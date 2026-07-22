@@ -24,6 +24,10 @@ _BASE = dict(
     form=0,
     task_minutes=15,
     biased_rag=False,
+    # 'llm' uses the prompt-driven agent; 'bayes' swaps in the hard-coded
+    # Bayesian belief-updating agent (bias strength = bayes_k, 0..1).
+    agent_kind='llm',
+    bayes_k=0.8,
     agent_mock=False,
     # Backend is inferred from the model id: gpt-*/o*-* -> OpenAI (needs
     # OPENAI_API_KEY), otherwise Anthropic (needs ANTHROPIC_API_KEY).
@@ -33,9 +37,11 @@ _BASE = dict(
     agent_model='gpt-4o-mini',
 )
 
-def _cell(name, ai_condition, human_primed, doc, biased_rag=False):
+def _cell(name, ai_condition, human_primed, doc, biased_rag=False,
+          agent_kind='llm'):
     return dict(_BASE, name=name, display_name=doc, ai_condition=ai_condition,
-                human_primed=human_primed, biased_rag=biased_rag, doc=doc)
+                human_primed=human_primed, biased_rag=biased_rag,
+                agent_kind=agent_kind, doc=doc)
 
 SESSION_CONFIGS = [
     # The 3x2 design.
@@ -52,6 +58,12 @@ SESSION_CONFIGS = [
           biased_rag=True),
     _cell('rag_bias_primed', 'unbiased', True,
           'RAG bias + primed humans', biased_rag=True),
+    # Equation-level bias: Bayesian belief updating with a skewed likelihood
+    # ratio, as an alternative to prompting an LLM. No API key needed.
+    _cell('bayes_unbiased', 'unbiased', False,
+          'Bayes agent, k=0 (unbiased control)', agent_kind='bayes'),
+    _cell('bayes_biased', 'sysprompt', False,
+          'Bayes agent, confirmation-biased belief updating', agent_kind='bayes'),
 ]
 
 # TODO (uncalibrated): payoff is currently the raw liquidated portfolio value

@@ -17,6 +17,7 @@ from pathlib import Path
 from otree.api import *
 
 from agent.agent import TeamAgent
+from agent.baseline_bayes import BayesTeamAgent
 from ragservice.core import (REPORT_ATTENTION_COST_S, BiasConfig, FormData,
                              QueryError, RagService)
 from scoring.optimum import optimal_plan
@@ -181,12 +182,22 @@ def get_agent(group) -> TeamAgent:
         # Bot sessions always use the scripted agent: `otree test` would
         # otherwise spend real API credits on every run.
         is_bot = any(p.participant._is_bot for p in group.get_players())
-        _agents[key] = TeamAgent(
-            condition=group.session.config['ai_condition'],
-            form_data=data, rag=rag,
-            model=group.session.config.get('agent_model', 'gpt-4o-mini'),
-            mock=is_bot or group.session.config.get('agent_mock', True),
-            min_interval_s=0.0)
+        if group.session.config.get('agent_kind', 'llm') == 'bayes':
+            # Equation-level bias instead of a prompt: beliefs update with a
+            # skewed likelihood ratio and search oversamples the favourite.
+            # No API involved, so bot sessions can run it unchanged.
+            _agents[key] = BayesTeamAgent(
+                condition=group.session.config['ai_condition'],
+                form_data=data, rag=rag,
+                confirmation_k=group.session.config.get('bayes_k', 0.8),
+                min_interval_s=0.0, seed=abs(hash(key)) % (2 ** 31))
+        else:
+            _agents[key] = TeamAgent(
+                condition=group.session.config['ai_condition'],
+                form_data=data, rag=rag,
+                model=group.session.config.get('agent_model', 'gpt-4o-mini'),
+                mock=is_bot or group.session.config.get('agent_mock', True),
+                min_interval_s=0.0)
         _agent_loggers[key] = logger
         _agent_seen[key] = 0
     return _agents[key]
